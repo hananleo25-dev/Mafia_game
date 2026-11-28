@@ -9,19 +9,31 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - uses: subosito/flutter-action@v2
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.24.0'
           channel: 'stable'
 
-      - run: flutter create --platforms=android --project-name=mafia_game .
-      - run: flutter pub get
-      - run: flutter build apk --release
+      - name: Create Android project files
+        run: flutter create --platforms=android --project-name=mafia_game .
 
-      - uses: actions/upload-artifact@v4
+      - name: Upgrade Gradle wrapper
+        run: |
+          cd android
+          ./gradlew wrapper --gradle-version 8.7 --distribution-type all
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
           name: mafia-game-apk
           path: build/app/outputs/flutter-apk/app-release.apk
- 
